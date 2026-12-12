@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE 2 Campaign Checklist · 1.0</title>
+<meta name="description" content="Interactive Path of Exile 2 (1.0) campaign checklist for Acts 1 to 6: tick off bosses, quests and permanent rewards zone by zone and track your passive points, Spirit, resistances and life.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0c0a;--bg2:#17120e;--bg3:#211a14;--line:#3a2e22;--ink:#e8dcc8;--mute:#a8987f;--gold:#d4a74f;--gold2:#f0cf86;--red:#c8553d;--blue:#6fa8dc;--cold:#7fc4e8;--fire:#e8794a;--light:#e8d24a;--life:#d9534f;--mana:#5b8bd9;--spirit:#b7a0e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.05;margin:0;color:var(--gold2)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:radial-gradient(120% 140% at 85% 0%,#3a2412 0%,#1a120c 45%,var(--bg) 80%);border-bottom:1px solid var(--line)}
+.top .wrap{padding-top:28px;padding-bottom:22px;display:grid;gap:18px}
+.top h1{font-size:clamp(30px,5vw,48px)}
+.top p{margin:6px 0 0;color:var(--mute);max-width:64ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font:700 26px/1.1 Cinzel,serif;color:var(--c,var(--gold2))}
+.stat b small{font:600 14px "Source Sans 3";color:var(--mute)}
+.stat span{font-size:13px;color:var(--mute)}
+.meter{height:4px;background:#000;border-radius:2px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c,var(--gold));width:0;transition:width .3s}
+</style>
+<header class="top"><div class="wrap">
+  <div>
+    <h1>Path of Exile 2 Campaign · 1.0</h1>
+    <p>Tick off every boss, quest and reward as you go. Totals only count confirmed rewards; unconfirmed items are added when you tick them. Your progress is saved in this browser.</p>
+  </div>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:rgba(15,12,10,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:thin}
+.nav a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:600;border:1px solid transparent}
+.nav a.on{color:var(--gold2);background:var(--bg3);border-color:var(--line)}
+.nav a em{font-style:normal;font-size:12px;color:var(--mute)}
+.nav a.done em{color:#8fc97a}
+</style>
+<nav class="nav"><div class="wrap" id="nav"></div></nav>
+
+<style>
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;padding-top:24px;padding-bottom:48px}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.head h2{font-size:clamp(26px,4vw,38px)}
+.head .sub{color:var(--mute);margin-top:4px}
+.bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin:4px 0 16px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .3s}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button,.btn{min-height:40px;padding:6px 12px;background:var(--bg2);border:0;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg3);color:var(--gold2)}
+.btn{border:1px solid var(--line);border-radius:8px}
+.btn:hover,.seg button:hover{color:var(--ink)}
+.totals{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg3);border:1px solid var(--line);color:var(--c,var(--ink))}
+.note{background:#1f1810;border:1px solid #4a3a22;border-radius:8px;padding:10px 14px;color:#e0c890;font-size:15px;margin-bottom:16px}
+</style>
+<main class="wrap">
+<section id="act"></section>
+
+<style>
+.zone{margin:22px 0 8px;font:600 14px "Source Sans 3";color:var(--gold);display:flex;align-items:center;gap:10px}
+.zone::after{content:"";flex:1;height:1px;background:var(--line)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px 12px 10px 6px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);margin-bottom:6px;cursor:pointer;transition:opacity .2s,background .2s}
+.step:hover{background:var(--bg3)}
+.step.ck{opacity:.45}
+.step.ck .txt{text-decoration:line-through;text-decoration-color:var(--mute)}
+.box{width:26px;height:26px;margin:2px auto 0;border:2px solid var(--gold);border-radius:6px;display:grid;place-items:center;background:transparent}
+.ck .box{background:var(--gold)}
+.ck .box::after{content:"";width:7px;height:13px;border:solid #1a120c;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.txt{font-size:16px}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;background:#3a2a12;color:var(--gold2)}
+.tag.o{background:#1e2228;color:#9fb0c4}
+.tag.u{background:#4a2a14;color:#ffb27a}
+.meta select{min-height:36px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;max-width:100%}
+.hint{grid-column:2;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);padding:24px 0}
+.navnext{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.navnext a{color:var(--gold2);text-decoration:none;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:8px;min-height:44px}
+</style>
+
+<style>
+aside{position:sticky;top:76px;align-self:start;display:grid;gap:14px}
+@media(max-width:900px){aside{position:static}}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{font-size:18px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;padding:5px 0;border-bottom:1px solid #2a2219}
+.row:last-child{border:0}
+.row b{color:var(--c,var(--ink))}
+.row .sm{grid-column:1/-1;color:var(--mute);font-size:13px}
+.miss{font-size:14px;color:var(--mute);margin:0;padding-left:18px}
+.miss li{margin:3px 0}
+.miss a{color:var(--gold2)}
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:360px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog .tools{margin-top:14px;justify-content:flex-end}
+.danger{color:#f0a090}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-top:18px;padding-bottom:28px}
+footer a{color:var(--gold2)}
+</style>
+<aside>
+  <div class="card"><h3>Choices and bonuses</h3><div id="picks"></div></div>
+  <div class="card"><h3>Missing passive points</h3><ul class="miss" id="miss"></ul></div>
+  <div class="card"><h3>Progress</h3><div class="tools"><button class="btn" id="hideAll">Hide completed</button><button class="btn danger" id="reset">Reset all</button></div></div>
+</aside>
+</main>
+
+<dialog id="dlg"><p>Reset all progress and saved choices?</p><div class="tools"><button class="btn" id="no">Cancel</button><button class="btn danger" id="yes">Reset</button></div></dialog>
+
+<footer><div class="wrap">Version 1.0, checked on December 11, 2026 (launch day). Acts 1–4: guides updated for 1.0 (<a href="https://conquestcapped.com/guides/path-of-exile-2/permanent-stats/">ConquestCapped</a>, <a href="https://overgear.com/guides/poe-2/act-2-walkthrough/">Overgear</a>, <a href="https://outputlag.com/guides/path-of-exile-2-act-4-secrets-bosses-kingsmarch-missables/">Outputlag</a>) and <a href="https://mobalytics.gg/poe-2/guides/0-5-campaign-checklist-stats-rewards-skillpoints-and-more">Mobalytics</a> for optional items. Act 5: datamined game data cited by <a href="https://outputlag.com/guides/path-of-exile-2-1-0-campaign-acts-zones-bosses/">Outputlag</a>. The Interludes were removed in 1.0. Layout inspired by <a href="https://poe-leveling.com/">poe-leveling.com</a>.</div></footer>
+
+<script>
+{
+const ACTS=[
+{id:'act1',n:'Act 1',s:'Clearfell to Ogham Manor',items:[
+ {z:'Clearfell',t:'Kill Beira of the Rotten Pack',k:'p',g:{cold:10},r:'+10% cold resistance'},
+ {z:'Clearfell',t:'Mysterious Campsite',k:'o',r:'Level 1 uncut skill gem'},
+ {z:'Mud Burrow',t:'Kill The Devourer and report back',k:'o',r:'Uncut skill L2, uncut support L1, 100 gold'},
+ {z:'The Grelwood',t:'Aregane\'s Hut and its rare',k:'o',r:'Medium life/mana flask, uncut support L1'},
+ {z:'The Red Vale',t:'Refined weapon racks',k:'o',r:'T2 martial weapon'},
+ {z:'The Grim Tangle',t:'Rotten Druid (optional)',k:'o',r:'Uncut support L1'},
+ {z:'Cemetery',t:'Open the grave',k:'o',r:'Iron Ring or Lazuli Ring (50/50)'},
+ {z:'Tomb of the Consort',t:'Haunted Treasure and its rare',k:'o',r:'Rare item + uncut support L1'},
+ {z:'Hunting Grounds',t:'Kill The Crowbell',k:'p',g:{sp:2},r:'+2 passive skill points'},
+ {z:'Freythorn',t:'Kill The King in the Mists',k:'p',g:{spirit:30},r:'+30 Spirit'},
+ {z:'Dryadic Ritual',t:'Kill the dryads',k:'o',r:'Uncut support L1'},
+ {z:'Ogham Farmlands',t:'Find and return Una\'s Lute',k:'p',g:{sp:2},r:'+2 passive skill points'},
+ {z:'Ogham Farmlands',t:'Ambush monster',k:'o',r:'Uncut skill L4'},
+ {z:'Ogham Village',t:'Find and return the Smithing Tools',k:'p',r:'Unlocks the salvage bench',h:'In 1.0, Renly gives this quest after you heal the Hooded One in Clearfell.'},
+ {z:'Ogham Village',t:'Blacksmith chest',k:'o',r:'Artificer\'s Orb + Blank Lesser Rune (trade it for a rune at Renly)'},
+ {z:'The Gallows',t:'Hanged corpse',k:'o',r:'Uncut support L1'},
+ {z:'Ogham Manor',t:'Kill Candlemass',k:'p',g:{life:20},r:'+20 maximum life'}
+]},
+{id:'act2',n:'Act 2',s:'Vastiri to the Spires of Deshar',items:[
+ {z:'Vastiri Outskirts',t:'Devastated Camp',k:'o',r:'Uncut support L2'},
+ {z:'Mawdun Quarry',t:'Camp along the outer wall',k:'o',r:'Artificer\'s Orb'},
+ {z:'Traitor\'s Passage',t:'Bellchest',k:'o',r:'Uncut skill L6'},
+ {z:'Traitor\'s Passage',t:'Kill Balbala and run the Trial of the Sekhemas',k:'p',r:'First ascension: 2 ascendancy points'},
+ {z:'Keth',t:'Kill Kabala, Constrictor Queen',k:'p',g:{sp:2},r:'+2 passive skill points'},
+ {z:'Keth',t:'Get the Kabala Clan Relic from the hyenas',k:'p',r:'Needed for the altar in Valley of the Titans'},
+ {z:'Keth',t:'Treasure room',k:'o',r:'White amulet'},
+ {z:'Bone Pits',t:'Get the Sun Clan Relic from the snakes',k:'p',r:'Needed for the altar in Valley of the Titans'},
+ {z:'Valley of the Titans',t:'Place the relics on the altar',k:'p',r:'+1 charm slot and a swappable bonus',ch:['30% increased charm charges gained','30% increased charm effect duration']},
+ {z:'Valley of the Titans',t:'Guaranteed Abyss',k:'o',r:'EXP and rare loot'},
+ {z:'Buried Shrines',t:'Open one of the three elemental chests',k:'o',r:'Ring + matching rune',ch:['Ruby Ring + Desert Rune','Topaz Ring + Storm Rune','Sapphire Ring + Glacial Rune']},
+ {z:'Deshar',t:'Find the corpse with the Final Letter and deliver it to Shambrin',k:'p',g:{sp:2},r:'+2 passive skill points'},
+ {z:'Deshar',t:'Container on the left or right wall',k:'o',r:'Artificer\'s Orb'},
+ {z:'Deshar',t:'Kill the Watchful Twins',k:'o',r:'Level 28 Barya and rare loot'},
+ {z:'Spires of Deshar',t:'Interact with the Sisters of Garukhan shrine',k:'p',g:{light:10},r:'+10% lightning resistance'}
+]},
+{id:'act3',n:'Act 3',s:'Sandswept Marsh to Utzaal',items:[
+ {z:'Sandswept Marsh',t:'Kill Rootridge',k:'o',r:'Uncut skill L9'},
+ {z:'Sandswept Marsh',t:'Orok Campfire',k:'o',r:'Lesser Jeweller\'s Orb'},
+ {z:'Jungle Ruins',t:'Kill Mighty Silverfist',k:'p',g:{sp:2},r:'+2 passive skill points'},
+ {z:'Jungle Ruins',t:'Camp chests',k:'o',r:'Rare gloves; guaranteed tameable beasts'},
+ {z:'Venom Crypts',t:'Take the Venom Vial from the corpse and deliver it to Servi',k:'p',r:'Permanent bonus of your choice (cannot be changed)',ch:['25% increased stun threshold','30% increased elemental ailment threshold','25% increased mana regeneration rate']},
+ {z:'Infested Barrens',t:'Camp chests',k:'o',r:'Rare boots; tameable beasts'},
+ {z:'Waterways',t:'Jungle Grave',k:'o',r:'Rare belt of your choice via Servi (she stands at the Azak Bog entrance)'},
+ {z:'Azak Bog',t:'Kill Ignagduk, the Bog Witch',k:'p',g:{spirit:30},r:'+30 Spirit and an uncut spirit gem'},
+ {z:'Azak Bog',t:'Flame Ritual',k:'o',r:'Great EXP spot to farm until around level 34'},
+ {z:'Jiquani\'s Machinarium',t:'Kill Blackjaw, the Remnant',k:'p',g:{fire:10},r:'+10% fire resistance',h:'If you are missing cores, respawn at checkpoints and check the map.'},
+ {z:'Temple of Chaos',t:'Trial of Chaos with an Inscribed Ultimatum',k:'p',r:'+2 ascendancy points'},
+ {z:'Foreboding Village',t:'Kill Lythara (level 44)',k:'p',u:1,g:{spirit:40},r:'Possibly +40 Spirit (Gemcrust Skull)',h:'1.0 game data places Lythara here, but it is not yet confirmed that she still gives the Spirit.'},
+ {z:'Molten Vault',t:'Kill Mektul and talk to Oswald',k:'p',r:'Unlocks the reforging bench'},
+ {z:'Aggorat / Utzaal',t:'Kill the large beasts until a Sacrificial Heart drops, then sacrifice it at the altar',k:'p',g:{sp:2},r:'+2 passive skill points'}
+]},
+{id:'act4',n:'Act 4',s:'Kingsmarch and the islands',items:[
+ {z:'Isle of Kin',t:'Interactable on the outer wall',k:'o',r:'Lesser Jeweller\'s Orb'},
+ {z:'Isle of Kin',t:'Complete the Blind Beast quest',k:'p',u:1,g:{light:10},r:'Sulphite Potion: +10% lightning resistance and an uncut skill L12',h:'Only reported by one guide from 1.0 game data. In 0.5 this quest gave a Greater Rune.'},
+ {z:'Volcanic Warrens',t:'Kill the Fire and Lightning golems',k:'o',r:'The last one killed decides the ring: Topaz or Ruby, with heavily weighted affixes'},
+ {z:'Journey\'s End',t:'Kill Omniphobia (requires the Dark Mists quest)',k:'p',g:{sp:2},r:'+2 passive skill points'},
+ {z:'Eye of Hinekora (The Silent Hall)',t:'Pay respects at Navali\'s body',k:'p',g:{mana:5},r:'+5% maximum mana'},
+ {z:'Whakapanu Island',t:'Kill the Great White One and bring the Shark Fin to Kaimana',k:'p',r:'Permanent Lesson of your choice (cannot be changed)',ch:['Kaom\'s Lesson: +30% armour, evasion and ES','Rakiata\'s Lesson: 15% armour vs elemental, deflection from evasion, 12% faster ES recharge']},
+ {z:'Singing Caverns',t:'Beckoning Clam pearl',k:'o',r:'Trade it in town for an all-res amulet'},
+ {z:'Halls of the Dead',t:'Complete the 3 tests and choose your tattoos',k:'p',r:'Permanent bonus of your choice (cannot be changed)',ch:['Tawhoa: +5 Dexterity','Tawhoa: lightning resistance','Tasalio: +5 Intelligence','Tasalio: cold resistance','Ngamahu: +5 Strength','Ngamahu: fire resistance']},
+ {z:'Trail of the Ancestors',t:'Kill Yama the White',k:'p',g:{sp:2},r:'+2 passive skill points'},
+ {z:'Abandoned Prison',t:'Goddess of Justice statue',k:'p',r:'Swappable flask bonus',ch:['+30% mana recovery from flasks','+30% life recovery from flasks']},
+ {z:'Arastas',t:'Bell 1',k:'o',r:'3 Exalted Orbs'},
+ {z:'Arastas',t:'Bell 2',k:'o',r:'3 Regal Orbs'}
+]},
+{id:'act5',n:'Act 5',s:'Oriath · area levels 54 to 60 · town: The Hideaway',note:'1.0 launched today and there is no in-game tested guide for this act yet. The two rewards below come from datamined game data (poe2db) and may change.',items:[
+ {z:'Restoring the Supply',t:'Elwynian and the Well quest',k:'p',u:1,g:{lifep:5},r:'Mysterious Vial: +5% maximum life'},
+ {z:'Dear Veronica',t:'Summon Cedrus',k:'p',u:1,g:{sp:2},r:'Book of Specialisation: +2 passive skill points'},
+ {z:'Blighted Crypt',t:'Optional area: Heart of the Blight',k:'o',r:'Reward not documented yet'},
+ {z:'Den of Pleasure',t:'Optional area: Armando, the Showman',k:'o',r:'Reward not documented yet'},
+ {z:'Square of the Saviour',t:'Kill Lumerius, the Saviour',k:'p',r:'End of Act 5'}
+]},
+{id:'act6',n:'Act 6',s:'The dreams and the Beast · area levels 61 to 64 · town: All That Remains',note:'No guide lists permanent rewards for Act 6 yet. Watch out for optional bosses: by the guides\' math, about 6 passive points, 40 Spirit and the Qimah boon that used to be in the Interludes are still unaccounted for.',items:[
+ {z:'Corrupted Expanse',t:'Push through to the dreams',k:'p',r:'Progression'},
+ {z:'Dreams',t:'Asala, Doryani, Tavakai and Oriana',k:'p',r:'Progression'},
+ {z:'Nexus of Nightmare',t:'Kill The Beast',k:'p',r:'End of the campaign'}
+]}
+];
+ACTS.forEach(a=>a.items.forEach((it,i)=>it.id=a.id+'-'+i));
+const ALL=ACTS.flatMap(a=>a.items.map(it=>({...it,act:a})));
+const STATS=[
+ {k:'sp',l:'Passive points',c:'var(--gold2)'},
+ {k:'spirit',l:'Spirit',c:'var(--spirit)'},
+ {k:'cold',l:'Cold res.',c:'var(--cold)',u:'%'},
+ {k:'fire',l:'Fire res.',c:'var(--fire)',u:'%'},
+ {k:'light',l:'Lightning res.',c:'var(--light)',u:'%'},
+ {k:'life',l:'Flat life',c:'var(--life)'},
+ {k:'lifep',l:'Max life',c:'var(--life)',u:'%'},
+ {k:'mana',l:'Max mana',c:'var(--mana)',u:'%'}
+];
+const MAX={};STATS.forEach(s=>MAX[s.k]=ALL.reduce((t,i)=>t+(i.u?0:((i.g||{})[s.k]||0)),0));
+
+const KEY='poe2-campaign-1.0';
+let st={ck:{},pick:{},filt:'all',hide:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const cur=()=>ACTS.find(a=>a.id===location.hash.slice(1))||ACTS[0];
+
+function sums(list){const o={};STATS.forEach(s=>o[s.k]=0);list.forEach(i=>{if(st.ck[i.id]&&i.g)for(const k in i.g)o[k]+=i.g[k]});return o}
+
+function drawStats(){
+ const s=sums(ALL);
+ $('stats').innerHTML=STATS.map(x=>`<div class="stat" style="--c:${x.c}"><b>${s[x.k]}${x.u||''} <small>/ ${MAX[x.k]}${x.u||''}</small></b><span>${x.l}</span><div class="meter"><i style="width:${MAX[x.k]?s[x.k]/MAX[x.k]*100:0}%"></i></div></div>`).join('');
+}
+function drawNav(){
+ const c=cur();
+ $('nav').innerHTML=ACTS.map(a=>{const d=a.items.filter(i=>st.ck[i.id]).length,n=a.items.length;return `<a href="#${a.id}" class="${a===c?'on':''} ${d===n?'done':''}">${esc(a.n)}<em>${d}/${n}</em></a>`}).join('');
+}
+function chips(a){
+ const t={};a.items.forEach(i=>{if(i.g)for(const k in i.g)t[k]=(t[k]||0)+i.g[k]});
+ return STATS.filter(s=>t[s.k]).map(s=>`<span class="chip" style="--c:${s.c}">+${t[s.k]}${s.u||''} ${s.l.toLowerCase()}</span>`).join('');
+}
+function drawAct(){
+ const a=cur(),d=a.items.filter(i=>st.ck[i.id]).length,ix=ACTS.indexOf(a);
+ let list=a.items.filter(i=>st.filt==='all'||i.k===st.filt);
+ if(st.hide)list=list.filter(i=>!st.ck[i.id]);
+ let lastZ='',rows='';
+ list.forEach(i=>{
+  if(i.z!==lastZ){rows+=`<div class="zone">${esc(i.z)}</div>`;lastZ=i.z}
+  const sel=i.ch?`<select data-p="${i.id}" aria-label="Choice"><option value="">Choose…</option>${i.ch.map((o,n)=>`<option value="${n}" ${st.pick[i.id]==n&&st.pick[i.id]!==''?'selected':''}>${esc(o)}</option>`).join('')}</select>`:'';
+  rows+=`<div class="step ${st.ck[i.id]?'ck':''}" data-id="${i.id}" role="checkbox" tabindex="0" aria-checked="${!!st.ck[i.id]}"><div class="box"></div><div class="txt">${esc(i.t)}</div><div class="meta"><span class="tag ${i.k}">${i.k==='p'?'Permanent':'Optional'}</span>${i.u?'<span class="tag u">Unconfirmed</span>':''}<span>${esc(i.r)}</span>${sel}</div>${i.h?`<div class="hint">${esc(i.h)}</div>`:''}</div>`;
+ });
+ const prev=ACTS[ix-1],next=ACTS[ix+1];
+ $('act').innerHTML=`<div class="head"><div><h2>${esc(a.n)}</h2><div class="sub">${esc(a.s)} · ${d} of ${a.items.length} done</div></div>
+ <div class="tools"><div class="seg" role="group" aria-label="Filter">${[['all','All'],['p','Permanent'],['o','Optional']].map(([v,l])=>`<button data-f="${v}" aria-pressed="${st.filt===v}">${l}</button>`).join('')}</div><button class="btn" data-x="mark">Tick whole act</button></div></div>
+ <div class="bar"><i style="width:${a.items.length?d/a.items.length*100:0}%"></i></div>
+ <div class="totals">${chips(a)}</div>
+ ${a.note?`<div class="note">${esc(a.note)}</div>`:''}
+ ${rows||'<p class="empty">Nothing to show with this filter.</p>'}
+ <div class="navnext">${prev?`<a href="#${prev.id}">← ${esc(prev.n)}</a>`:'<span></span>'}${next?`<a href="#${next.id}">${esc(next.n)} →</a>`:''}</div>`;
+}
+function drawSide(){
+ const ch=ALL.filter(i=>i.ch);
+ $('picks').innerHTML=ch.map(i=>{const p=st.pick[i.id];const v=p!==undefined&&p!==''?i.ch[p]:'—';return `<div class="row"><span>${esc(i.z)}</span><b style="--c:${p!==undefined&&p!==''?'var(--gold2)':'var(--mute)'}">${p!==undefined&&p!==''?'✓':'—'}</b><span class="sm">${esc(v)}</span></div>`}).join('');
+ const m=ALL.filter(i=>i.g&&i.g.sp&&!st.ck[i.id]);
+ $('miss').innerHTML=m.length?m.map(i=>`<li><a href="#${i.act.id}">${esc(i.act.n)}</a>: ${esc(i.t)}</li>`).join(''):'<li>No missing points.</li>';
+ $('hideAll').textContent=st.hide?'Show completed':'Hide completed';
+}
+function all(){drawStats();drawNav();drawAct();drawSide()}
+
+function toggle(id){st.ck[id]=!st.ck[id];save();all()}
+$('act').addEventListener('click',e=>{
+ if(e.target.closest('select'))return;
+ const f=e.target.closest('[data-f]');if(f){st.filt=f.dataset.f;save();drawAct();return}
+ if(e.target.closest('[data-x=mark]')){const a=cur(),on=!a.items.every(i=>st.ck[i.id]);a.items.forEach(i=>st.ck[i.id]=on);save();all();return}
+ const s=e.target.closest('.step');if(s)toggle(s.dataset.id);
+});
+$('act').addEventListener('keydown',e=>{const s=e.target.closest('.step');if(s&&e.target===s&&(e.key===' '||e.key==='Enter')){e.preventDefault();toggle(s.dataset.id);requestAnimationFrame(()=>{const n=document.querySelector(`.step[data-id="${s.dataset.id}"]`);n&&n.focus()})}});
+$('act').addEventListener('change',e=>{const p=e.target.dataset.p;if(p){st.pick[p]=e.target.value;save();drawSide()}});
+$('hideAll').onclick=()=>{st.hide=!st.hide;save();all()};
+const dlg=$('dlg');
+$('reset').onclick=()=>{try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};
+$('no').onclick=()=>dlg.close();
+$('yes').onclick=()=>{st={ck:{},pick:{},filt:'all',hide:false};save();dlg.close();all()};
+addEventListener('hashchange',()=>{all();window.scrollTo({top:0})});
+all();
+}
+</script>
+</body>
+</html>
